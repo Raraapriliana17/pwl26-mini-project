@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  books       Book[]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("categories")
+}
+
+model Book {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(150)
+  isbn         String   @unique @db.VarChar(30)
+  author       String   @db.VarChar(120)
+  price        Int
+  stock        Int
+  published_at DateTime @map("published_at")
+  categoryId   Int      @map("category_id")
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  loans        Loan[]
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("books")
+}
+
+model Loan {
+  id            Int      @id @default(autoincrement())
+  borrower_name String   @map("borrower_name") @db.VarChar(120)
+  quantity      Int
+  loan_date     DateTime @default(now()) @map("loan_date")
+  bookId        Int      @map("book_id")
+  book          Book     @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@map("loans")
+}

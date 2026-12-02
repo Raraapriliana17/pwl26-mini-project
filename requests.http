@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:3000
+
+### 1. GET daftar buku (paginasi & filter) -> 200
+GET {{baseUrl}}/books?page=1&limit=5&title=Clean
+
+### 2. GET detail buku -> 200
+GET {{baseUrl}}/books/1
+
+### 3. GET detail buku tidak ditemukan -> 404
+GET {{baseUrl}}/books/9999
+
+### 4. POST tambah buku valid -> 201
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Buku Uji - Rara Apriliana",
+  "isbn": "978-602-000-001",
+  "author": "Rara Apriliana",
+  "price": 125000,
+  "stock": 5,
+  "published_at": "2025-05-10T00:00:00.000Z",
+  "categoryId": 1
+}
+
+### 5. POST gagal validasi Joi -> 422
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "price": -100
+}
+
+### 6. POST duplikat ISBN unik -> 409
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Duplikat ISBN - Rara Apriliana",
+  "isbn": "978-0132350884",
+  "author": "Rara Apriliana",
+  "price": 100000,
+  "stock": 3,
+  "published_at": "2024-01-01T00:00:00.000Z",
+  "categoryId": 1
+}
+
+### 7. PUT ubah buku -> 200
+PUT {{baseUrl}}/books/1
+Content-Type: application/json
+
+{
+  "title": "Clean Code (Revisi - Rara Apriliana)",
+  "isbn": "978-0132350884",
+  "author": "Robert C. Martin",
+  "price": 190000,
+  "stock": 10,
+  "published_at": "2008-08-01T00:00:00.000Z",
+  "categoryId": 1
+}
+
+### 8. GET kategori beserta relasi buku -> 200
+GET {{baseUrl}}/categories/with-books
+
+### 9. POST transaksi peminjaman & kurangi stok -> 201
+POST {{baseUrl}}/loans
+Content-Type: application/json
+
+{
+  "borrower_name": "Rara Apriliana",
+  "quantity": 2,
+  "bookId": 1
+}
+
+### 10. DELETE buku -> 204
+DELETE {{baseUrl}}/books/3
